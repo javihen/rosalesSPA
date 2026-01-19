@@ -49,36 +49,58 @@ function inicializarDOM() {
   if (inputFechaServicio) inputFechaServicio.valueAsDate = new Date();
 }
 
-// Event Listeners
-btnAgregarServicio.addEventListener("click", () => {
-  formServicio.reset();
-  inputFechaServicio.valueAsDate = new Date();
-  abrirModal("modalServicio");
-});
-
-btnFiltrar.addEventListener("click", () => {
-  empleadaSeleccionada = selectEmpleada.value;
-  fechaSeleccionada = inputFecha.value;
-  aplicarFiltros();
-});
-
-// Calcular ganancia en tiempo real
-document.addEventListener("input", (e) => {
-  if (e.target.id === "costoServicio" || e.target.id === "porcentajeGanancia") {
-    calcularGanancia();
+// Configurar Event Listeners
+function configurarEventListeners() {
+  if (btnAgregarServicio) {
+    btnAgregarServicio.addEventListener("click", () => {
+      formServicio.reset();
+      inputFechaServicio.valueAsDate = new Date();
+      abrirModal("modalServicio");
+    });
   }
-});
+
+  if (btnFiltrar) {
+    btnFiltrar.addEventListener("click", () => {
+      empleadaSeleccionada = selectEmpleada.value;
+      fechaSeleccionada = inputFecha.value;
+      aplicarFiltros();
+    });
+  }
+
+  // Calcular ganancia en tiempo real
+  if (formServicio) {
+    formServicio.addEventListener("input", (e) => {
+      if (
+        e.target.id === "costoServicio" ||
+        e.target.id === "porcentajeGanancia"
+      ) {
+        calcularGanancia();
+      }
+    });
+  }
+
+  if (formServicio) {
+    formServicio.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      registrarServicio();
+    });
+  }
+
+  // Configurar modal
+  configurarModalClickOutside("modalServicio");
+}
 
 function calcularGanancia() {
+  if (!inputCostoServicio || !inputPorcentajeGanancia || !gananciaCalculada)
+    return;
+
   const costo = parseFloat(inputCostoServicio.value) || 0;
   const porcentaje = parseFloat(inputPorcentajeGanancia.value) || 0;
   const ganancia = (costo * porcentaje) / 100;
   gananciaCalculada.textContent = `$${ganancia.toFixed(2)}`;
 }
 
-formServicio.addEventListener("submit", async (e) => {
-  e.preventDefault();
-
+async function registrarServicio() {
   const nuevoServicio = {
     empleada: selectEmpleadaModal.value,
     fechaServicio: inputFechaServicio.value,
@@ -100,7 +122,7 @@ formServicio.addEventListener("submit", async (e) => {
     mostrarNotificacion("Error al registrar servicio", "error");
     console.error(error);
   }
-});
+}
 
 // Actualizar selectores de empleadas
 function actualizarSelectEmpleadas() {
@@ -352,5 +374,9 @@ function inicializarServicios() {
 configurarModalClickOutside("modalServicio");
 
 // Iniciar cuando la página carga
-window.addEventListener("load", inicializarServicios);
+window.addEventListener("load", () => {
+  inicializarDOM();
+  configurarEventListeners();
+  inicializarServicios();
+});
 console.log("✓ Página de servicios cargada");
