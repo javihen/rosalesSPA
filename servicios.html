@@ -57,6 +57,16 @@
                     <button id="btnFiltrar" class="btn-secondary" style="flex: 1">
                         <i class="fas fa-filter mr-2"></i>Filtrar
                     </button>
+                    <button id="btnConfigurarServicios" class="btn-secondary" title="Configurar Tipos de Servicio"
+                        style="
+                width: 42px;
+                padding: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              ">
+                        <i class="fas fa-cog"></i>
+                    </button>
                 </div>
             </div>
         </div>
@@ -190,22 +200,23 @@
 
                     <div class="form-group">
                         <label for="tipoServicio">Tipo de Servicio *</label>
-                        <input type="text" id="tipoServicio" class="form-control" placeholder="Ej: Masaje, Facial, etc."
-                            required />
+                        <select id="selectTipoServicio" class="form-control" required>
+                            <option value="">-- Seleccionar Servicio --</option>
+                        </select>
                     </div>
 
-                    <div class="form-group">
-                        <label for="costoServicio">Costo del Servicio ($) *</label>
+                    <div class="form-group" style="display: none">
+                        <label for="costoServicio">Costo del Servicio ($)</label>
                         <input type="number" id="costoServicio" class="form-control" step="0.01" placeholder="0.00"
-                            required />
+                            readonly style="background-color: #f3f4f6" />
                     </div>
 
                     <div class="form-group">
-                        <label for="porcentajeGanancia">Porcentaje de Ganancia (%) *</label>
+                        <label for="porcentajeGanancia">Porcentaje de Ganancia (%)</label>
                         <div style="display: flex; gap: 0.5rem; align-items: center">
                             <input type="number" id="porcentajeGanancia" class="form-control" step="0.01"
-                                placeholder="0.00" min="0" max="100" required />
-                            <span style="color: #888">%</span>
+                                placeholder="0.00" readonly style="background-color: #f3f4f6; display: none" />
+                            <!-- <span style="color: #888"></span> -->
                         </div>
                         <small style="color: #888; display: block; margin-top: 0.5rem">Ganancia calculada:
                             <strong id="gananciaCalculada">$0.00</strong></small>
@@ -221,6 +232,61 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal para Configurar Tipos de Servicio -->
+    <div id="modalConfiguracion" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Gestionar Tipos de Servicio</h2>
+                <button class="modal-close" onclick="cerrarModal('modalConfiguracion')">
+                    &times;
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Formulario para agregar nuevo tipo -->
+                <form id="formNuevoTipo" style="
+              background: #f8f9fa;
+              padding: 1rem;
+              border-radius: 8px;
+              margin-bottom: 1.5rem;
+            ">
+                    <h4 style="margin-bottom: 1rem; color: #667eea">
+                        Agregar Nuevo Tipo
+                    </h4>
+                    <div style="display: grid; gap: 1rem">
+                        <div>
+                            <input type="text" id="nuevoNombreServicio" class="form-control"
+                                placeholder="Nombre del servicio (Ej: Masaje)" required />
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem">
+                            <input type="number" id="nuevoCostoServicio" class="form-control" placeholder="Costo ($)"
+                                step="0.01" required />
+                            <input type="number" id="nuevoPorcentajeServicio" class="form-control"
+                                placeholder="Ganancia (%)" step="0.01" required />
+                        </div>
+                        <button type="submit" class="btn-primary" style="width: 100%">
+                            <i class="fas fa-plus mr-2"></i>Agregar a la lista
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Lista de tipos existentes -->
+                <h4 style="margin-bottom: 1rem">Servicios Configurados</h4>
+                <div id="listaTiposServicios" style="
+              max-height: 300px;
+              overflow-y: auto;
+              border: 1px solid #eee;
+              border-radius: 8px;
+            ">
+                    <!-- Se llena dinámicamente -->
+                    <div style="padding: 1rem; text-align: center; color: #888">
+                        Cargando servicios...
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 

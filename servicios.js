@@ -1,6 +1,7 @@
 // Variables globales
 let servicios = {};
 let empleados = {};
+let tiposServicios = {};
 let serviciosFiltrados = {};
 let empleadaSeleccionada = "";
 let fechaSeleccionada = new Date().toISOString().split("T")[0];
@@ -13,7 +14,7 @@ let btnFiltrar;
 let formServicio;
 let selectEmpleadaModal;
 let inputFechaServicio;
-let inputTipoServicio;
+let selectTipoServicio;
 let inputCostoServicio;
 let inputPorcentajeGanancia;
 let listaServicios;
@@ -23,6 +24,10 @@ let montoTotal;
 let gananciaTotal;
 let historialEmpleadas;
 let gananciaCalculada;
+// Elementos del modal de configuración
+let btnConfigurarServicios;
+let formNuevoTipo;
+let listaTiposServiciosContainer;
 
 // Inicializar elementos del DOM cuando la página carga
 function inicializarDOM() {
@@ -33,7 +38,7 @@ function inicializarDOM() {
   formServicio = document.getElementById("formServicio");
   selectEmpleadaModal = document.getElementById("empleada");
   inputFechaServicio = document.getElementById("fechaServicio");
-  inputTipoServicio = document.getElementById("tipoServicio");
+  selectTipoServicio = document.getElementById("selectTipoServicio");
   inputCostoServicio = document.getElementById("costoServicio");
   inputPorcentajeGanancia = document.getElementById("porcentajeGanancia");
   listaServicios = document.getElementById("listaServicios");
@@ -43,6 +48,10 @@ function inicializarDOM() {
   gananciaTotal = document.getElementById("gananciaTotal");
   historialEmpleadas = document.getElementById("historialEmpleadas");
   gananciaCalculada = document.getElementById("gananciaCalculada");
+
+  btnConfigurarServicios = document.getElementById("btnConfigurarServicios");
+  formNuevoTipo = document.getElementById("formNuevoTipo");
+  listaTiposServiciosContainer = document.getElementById("listaTiposServicios");
 
   // Establecer fecha actual por defecto
   if (inputFecha) inputFecha.valueAsDate = new Date();
@@ -67,14 +76,34 @@ function configurarEventListeners() {
     });
   }
 
-  // Calcular ganancia en tiempo real
-  if (formServicio) {
-    formServicio.addEventListener("input", (e) => {
-      if (
-        e.target.id === "costoServicio" ||
-        e.target.id === "porcentajeGanancia"
-      ) {
+  // Botón Configurar Servicios
+  if (btnConfigurarServicios) {
+    btnConfigurarServicios.addEventListener("click", () => {
+      abrirModal("modalConfiguracion");
+    });
+  }
+
+  // Formulario nuevo tipo de servicio
+  if (formNuevoTipo) {
+    formNuevoTipo.addEventListener("submit", (e) => {
+      e.preventDefault();
+      agregarTipoServicio();
+    });
+  }
+
+  // Cambio en selector de tipo de servicio (Rellena datos automáticamente)
+  if (selectTipoServicio) {
+    selectTipoServicio.addEventListener("change", () => {
+      const idTipo = selectTipoServicio.value;
+      if (idTipo && tiposServicios[idTipo]) {
+        const tipo = tiposServicios[idTipo];
+        inputCostoServicio.value = tipo.costo;
+        inputPorcentajeGanancia.value = tipo.porcentaje;
         calcularGanancia();
+      } else {
+        inputCostoServicio.value = "";
+        inputPorcentajeGanancia.value = "";
+        gananciaCalculada.textContent = "$0.00";
       }
     });
   }
@@ -88,6 +117,7 @@ function configurarEventListeners() {
 
   // Configurar modal
   configurarModalClickOutside("modalServicio");
+  configurarModalClickOutside("modalConfiguracion");
 }
 
 function calcularGanancia() {
@@ -101,10 +131,16 @@ function calcularGanancia() {
 }
 
 async function registrarServicio() {
+  const idTipo = selectTipoServicio.value;
+  if (!idTipo) {
+    mostrarNotificacion("Selecciona un tipo de servicio", "error");
+    return;
+  }
+
   const nuevoServicio = {
     empleada: selectEmpleadaModal.value,
     fechaServicio: inputFechaServicio.value,
-    tipoServicio: inputTipoServicio.value,
+    tipoServicio: tiposServicios[idTipo].nombre, // Guardamos el nombre para historial
     costoServicio: parseFloat(inputCostoServicio.value),
     porcentajeGanancia: parseFloat(inputPorcentajeGanancia.value),
     ganancia:
@@ -146,6 +182,85 @@ function actualizarSelectEmpleadas() {
     option2.value = emp.nombre;
     option2.textContent = emp.nombre;
     selectEmpleadaModal.appendChild(option2);
+  });
+}
+
+// --- Lógica de Tipos de Servicio ---
+
+function agregarTipoServicio() {
+  const nombre = document.getElementById("nuevoNombreServicio").value;
+  const costo = parseFloat(document.getElementById("nuevoCostoServicio").value);
+  const porcentaje = parseFloat(
+    document.getElementById("nuevoPorcentajeServicio").value,
+  );
+
+  if (!nombre || isNaN(costo) || isNaN(porcentaje)) {
+    mostrarNotificacion(
+      "Por favor completa todos los campos con valores válidos",
+      "error",
+    );
+    return;
+  }
+
+  window.dbTiposServicios
+    .push({
+      nombre,
+      costo,
+      porcentaje,
+    })
+    .then(() => {
+      document.getElementById("formNuevoTipo").reset();
+      mostrarNotificacion("Tipo de servicio agregado", "success");
+    })
+    .catch((error) => {
+      console.error(error);
+      mostrarNotificacion("Error al agregar", "error");
+    });
+}
+
+function eliminarTipoServicio(id) {
+  if (confirm("¿Eliminar este tipo de servicio?")) {
+    window.dbTiposServicios.child(id).remove();
+  }
+}
+
+function actualizarListaTiposYSelect() {
+  // 1. Actualizar Select del formulario principal
+  selectTipoServicio.innerHTML =
+    '<option value="">-- Seleccionar Servicio --</option>';
+
+  // 2. Actualizar Lista del modal de configuración
+  listaTiposServiciosContainer.innerHTML = "";
+
+  const tiposArray = Object.entries(tiposServicios);
+
+  if (tiposArray.length === 0) {
+    listaTiposServiciosContainer.innerHTML =
+      '<div style="padding: 1rem; text-align: center; color: #888;">No hay servicios configurados</div>';
+    return;
+  }
+
+  tiposArray.forEach(([id, tipo]) => {
+    // Opción para el select
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = tipo.nombre;
+    selectTipoServicio.appendChild(option);
+
+    // Item para la lista de configuración
+    const item = document.createElement("div");
+    item.style.cssText =
+      "display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-bottom: 1px solid #eee; background: white;";
+    item.innerHTML = `
+      <div>
+        <strong style="display: block; color: #333;">${tipo.nombre}</strong>
+        <span style="font-size: 0.85rem; color: #666;">Costo: $${tipo.costo} | Ganancia: ${tipo.porcentaje}%</span>
+      </div>
+      <button onclick="eliminarTipoServicio('${id}')" class="btn-danger" style="padding: 0.25rem 0.5rem;">
+        <i class="fas fa-trash"></i>
+      </button>
+    `;
+    listaTiposServiciosContainer.appendChild(item);
   });
 }
 
@@ -329,8 +444,9 @@ function eliminarServicio(id) {
 
 // Formatear fecha
 function formatearFecha(fecha) {
-  const opciones = { year: "numeric", month: "2-digit", day: "2-digit" };
-  return new Date(fecha).toLocaleDateString("es-ES", opciones);
+  if (!fecha) return "";
+  const [year, month, day] = fecha.split("-");
+  return `${day}/${month}/${year}`;
 }
 
 // Inicializar referencia a servicios en Firebase
@@ -354,6 +470,17 @@ function inicializarServicios() {
     actualizarSelectEmpleadas();
   });
 
+  // Cargar Tipos de Servicios
+  window.dbTiposServicios.on("value", (snapshot) => {
+    tiposServicios = {};
+    if (snapshot.exists()) {
+      snapshot.forEach((child) => {
+        tiposServicios[child.key] = child.val();
+      });
+    }
+    actualizarListaTiposYSelect();
+  });
+
   // Cargar servicios en tiempo real
   window.dbServicios.on("value", (snapshot) => {
     servicios = {};
@@ -372,6 +499,7 @@ function inicializarServicios() {
 
 // Configurar modal
 configurarModalClickOutside("modalServicio");
+configurarModalClickOutside("modalConfiguracion");
 
 // Iniciar cuando la página carga
 window.addEventListener("load", () => {

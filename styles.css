@@ -504,3 +504,17 @@ tbody tr:hover {
     flex-direction: column;
   }
 }
+
+.grid-responsive {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+
+/* Ocultar en pantallas pequeñas (celular) */
+@media (max-width: 768px) {
+  .grid-responsive {
+    display: none;
+  }
+}

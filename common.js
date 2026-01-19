@@ -16,6 +16,7 @@ try {
   window.dbEmpleados = window.db.ref("empleados");
   window.dbClientes = window.db.ref("clientes");
   window.dbServicios = window.db.ref("servicios");
+  window.dbTiposServicios = window.db.ref("tiposServicios");
   console.log("✓ Firebase inicializado correctamente");
 } catch (error) {
   console.error("✗ Error al inicializar Firebase:", error);
