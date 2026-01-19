@@ -28,6 +28,8 @@ let gananciaCalculada;
 let btnConfigurarServicios;
 let formNuevoTipo;
 let listaTiposServiciosContainer;
+let btnToggleDetalle;
+let contenedorTablaServicios;
 
 // Inicializar elementos del DOM cuando la página carga
 function inicializarDOM() {
@@ -53,6 +55,11 @@ function inicializarDOM() {
   formNuevoTipo = document.getElementById("formNuevoTipo");
   listaTiposServiciosContainer = document.getElementById("listaTiposServicios");
 
+  btnToggleDetalle = document.getElementById("btnToggleDetalle");
+  contenedorTablaServicios = document.getElementById(
+    "contenedorTablaServicios",
+  );
+
   // Establecer fecha actual por defecto
   if (inputFecha) inputFecha.valueAsDate = new Date();
   if (inputFechaServicio) inputFechaServicio.valueAsDate = new Date();
@@ -73,6 +80,21 @@ function configurarEventListeners() {
       empleadaSeleccionada = selectEmpleada.value;
       fechaSeleccionada = inputFecha.value;
       aplicarFiltros();
+    });
+  }
+
+  // Botón Ver/Ocultar Detalle
+  if (btnToggleDetalle) {
+    btnToggleDetalle.addEventListener("click", () => {
+      if (contenedorTablaServicios.style.display === "none") {
+        contenedorTablaServicios.style.display = "block";
+        btnToggleDetalle.innerHTML =
+          '<i class="fas fa-eye-slash mr-2"></i>Ocultar Detalle';
+      } else {
+        contenedorTablaServicios.style.display = "none";
+        btnToggleDetalle.innerHTML =
+          '<i class="fas fa-eye mr-2"></i>Ver Detalle';
+      }
     });
   }
 
@@ -356,11 +378,13 @@ function actualizarHistorial() {
   }
 
   const serviciosEmpleada = Object.values(servicios).filter(
-    (srv) => srv.empleada === empleadaSeleccionada,
+    (srv) =>
+      srv.empleada === empleadaSeleccionada &&
+      srv.fechaServicio === fechaSeleccionada,
   );
 
   if (serviciosEmpleada.length === 0) {
-    historialEmpleadas.innerHTML = `<p style="text-align: center; color: #888">Esta empleada no tiene servicios registrados</p>`;
+    historialEmpleadas.innerHTML = `<p style="text-align: center; color: #888">No hay servicios registrados para esta fecha</p>`;
     return;
   }
 
@@ -406,8 +430,7 @@ function actualizarHistorial() {
                             <h5 style="color: #f59e0b">$${totalGanancia.toFixed(2)}</h5>
                         </div>
                         <div style="text-align: center">
-                            <p style="color: #888; font-size: 0.9rem">Promedio Ganancia</p>
-                            <h5 style="color: #667eea">$${(totalGanancia / totalServicios).toFixed(2)}</h5>
+                            
                         </div>
                     </div>
                     <div style="border-top: 1px solid #e5e7eb; padding-top: 1rem">

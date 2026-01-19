@@ -18,6 +18,7 @@
             align-items: center;
             justify-content: space-between;
             width: 100%;
+            margin-left: 15px;
           ">
                 <div>
                     <a href="dashboard.html" class="navbar-back">
@@ -132,8 +133,18 @@
 
         <!-- Tabla de Servicios -->
         <div class="card p-6" style="margin-top: 2rem">
-            <h3 style="margin-bottom: 1rem">Servicios Registrados</h3>
-            <div class="table-container">
+            <div style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+          ">
+                <h3>Servicios Registrados</h3>
+                <button id="btnToggleDetalle" class="btn-secondary">
+                    <i class="fas fa-eye mr-2"></i>Ver Detalle
+                </button>
+            </div>
+            <div id="contenedorTablaServicios" class="table-container" style="display: none">
                 <table>
                     <thead>
                         <tr>
@@ -212,7 +223,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="porcentajeGanancia">Porcentaje de Ganancia (%)</label>
+                        <label for="porcentajeGanancia" style="display: none">Porcentaje de Ganancia (%)</label>
                         <div style="display: flex; gap: 0.5rem; align-items: center">
                             <input type="number" id="porcentajeGanancia" class="form-control" step="0.01"
                                 placeholder="0.00" readonly style="background-color: #f3f4f6; display: none" />
