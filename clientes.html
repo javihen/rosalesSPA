@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clientes - Rosales SPA</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="container">
+            <div style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+          ">
+                <div>
+                    <a href="dashboard.html" class="navbar-back">
+                        <i class="fas fa-arrow-left"></i> Volver
+                    </a>
+                    <h1 style="margin-top: 0.5rem">
+                        <i class="fas fa-user-tie"></i>Gestión de Clientes
+                    </h1>
+                </div>
+                <button id="btnAbrirModal" class="btn-primary">
+                    <i class="fas fa-plus mr-2"></i>Agregar Cliente
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <div class="container" style="margin: 2rem 0">
+        <!-- Búsqueda -->
+        <div class="search-box">
+            <input type="text" id="inputBuscar" placeholder="🔍 Buscar por nombre..." />
+        </div>
+
+        <!-- Tabla -->
+        <div class="card p-6">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Servicio de Interés</th>
+                            <th>Fecha de Registro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaClientes">
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 2rem">
+                                <i class="fas fa-inbox" style="font-size: 2rem; opacity: 0.5; margin-bottom: 1rem"></i>
+                                <p>No hay clientes registrados</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modalCliente" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-plus mr-2"></i>Nuevo Cliente</h3>
+                <button onclick="cerrarModal('modalCliente')" style="
+              background: none;
+              border: none;
+              color: white;
+              font-size: 1.5rem;
+              cursor: pointer;
+            ">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="formCliente">
+                    <div class="form-group">
+                        <label>Nombre Completo *</label>
+                        <input type="text" id="nombre" placeholder="María García" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Servicio de Interés *</label>
+                        <select id="servicio" required>
+                            <option value="">Selecciona un servicio</option>
+                            <option value="Masajes">Masajes</option>
+                            <option value="Faciales">Faciales</option>
+                            <option value="Manicura">Manicura</option>
+                            <option value="Pedicura">Pedicura</option>
+                            <option value="Depilación">Depilación</option>
+                            <option value="Tratamientos">Tratamientos</option>
+                            <option value="Otros">Otros</option>
+                        </select>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn-secondary" onclick="cerrarModal('modalCliente')">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save mr-2"></i>Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="common.js"></script>
+    <script src="clientes.js"></script>
+</body>
+
+</html>

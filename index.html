@@ -1,0 +1,1422 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rosales SPA - Gestión MVC</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2c7a99;
+            --secondary: #e8f4f8;
+            --danger: #dc2626;
+            --success: #10b981;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --border-color: #e5e7eb;
+            --bg-light: #f5f7fa;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        nav {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            padding: 0.7rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1f5a73;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #991b1b;
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        thead {
+            background: var(--bg-light);
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-dark);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tr:hover {
+            background: var(--bg-light);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-danger {
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 0.7rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(44, 122, 153, 0.1);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+
+        .btn-cancel {
+            background: var(--text-light);
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background: #4b5563;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: 6px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 2000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.success {
+            background: var(--success);
+        }
+
+        .notification.error {
+            background: var(--danger);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            opacity: 0.5;
+            margin-bottom: 1rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 1rem;
+            }
+
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+
+            .container {
+                margin: 1rem auto;
+            }
+
+            .dashboard,
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                min-width: auto;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th,
+            td {
+                padding: 0.7rem;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+
+            .notification {
+                right: 1rem;
+                left: 1rem;
+                width: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- NAVBAR -->
+    <nav>
+        <div class="navbar-brand" onclick="app.irAlDashboard()">
+            <i class="fas fa-spa"></i> Rosales SPA
+        </div>
+    </nav>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <div class="container">
+        <!-- DASHBOARD VIEW -->
+        <div id="dashboardView" class="view">
+            <div class="dashboard">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalEmpleados">0</div>
+                    <div class="stat-label">Total de Empleados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalClientes">0</div>
+                    <div class="stat-label">Total de Clientes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalServicios">0</div>
+                    <div class="stat-label">Servicios Registrados</div>
+                </div>
+            </div>
+
+            <div class="dashboard-cards">
+                <div class="card" onclick="app.irAEmpleados()">
+                    <div class="card-icon"><i class="fas fa-users"></i></div>
+                    <div class="card-title">Gestión de Empleados</div>
+                    <p>Administra el registro de empleados de tu negocio</p>
+                </div>
+                <div class="card" onclick="app.irAClientes()">
+                    <div class="card-icon"><i class="fas fa-handshake"></i></div>
+                    <div class="card-title">Gestión de Clientes</div>
+                    <p>Administra el registro de clientes y sus servicios</p>
+                </div>
+                <div class="card" onclick="app.irAServicios()">
+                    <div class="card-icon"><i class="fas fa-spa"></i></div>
+                    <div class="card-title">Gestión de Servicios</div>
+                    <p>Configura los servicios disponibles en tu SPA</p>
+                </div>
+                <div class="card" onclick="app.irARegistroServicios()">
+                    <div class="card-icon"><i class="fas fa-money-bill-wave"></i></div>
+                    <div class="card-title">Registro de Servicios Diarios</div>
+                    <p>Registra servicios realizados y ganancias de empleadas</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- EMPLEADOS VIEW -->
+        <div id="empleadosView" class="view hidden">
+            <div class="toolbar">
+                <input type="text" id="inputBuscarEmpleados" class="search-box"
+                    placeholder="Buscar empleado por nombre..." />
+                <button class="btn btn-primary" onclick="app.abrirModalEmpleado()">
+                    <i class="fas fa-plus"></i> Agregar Empleado
+                </button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Cargo</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="listaEmpleados"></tbody>
+            </table>
+        </div>
+
+        <!-- CLIENTES VIEW -->
+        <div id="clientesView" class="view hidden">
+            <div class="toolbar">
+                <input type="text" id="inputBuscarClientes" class="search-box"
+                    placeholder="Buscar cliente por nombre..." />
+                <button class="btn btn-primary" onclick="app.abrirModalCliente()">
+                    <i class="fas fa-plus"></i> Agregar Cliente
+                </button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Servicio</th>
+                        <th>Fecha de Registro</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="listaClientes"></tbody>
+            </table>
+        </div>
+
+        <!-- SERVICIOS VIEW -->
+        <div id="serviciosView" class="view hidden">
+            <div class="toolbar">
+                <input type="text" id="inputBuscarServicios" class="search-box"
+                    placeholder="Buscar servicio por nombre..." />
+                <button class="btn btn-primary" onclick="app.abrirModalServicio()">
+                    <i class="fas fa-plus"></i> Agregar Servicio
+                </button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre del Servicio</th>
+                        <th>Descripción</th>
+                        <th>Precio</th>
+                        <th>Duración</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="listaServicios"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODAL EMPLEADO -->
+    <div id="modalEmpleado" class="modal" onclick="if (event.target === this) app.cerrarModalEmpleado();">
+        <div class="modal-content">
+            <div class="modal-header">Nuevo Empleado</div>
+            <form id="formEmpleado" onsubmit="app.guardarEmpleado(event)">
+                <div class="form-group">
+                    <label for="empNombre">Nombre *</label>
+                    <input type="text" id="empNombre" required />
+                </div>
+                <div class="form-group">
+                    <label for="empTelefono">Teléfono *</label>
+                    <input type="tel" id="empTelefono" required />
+                </div>
+                <div class="form-group">
+                    <label for="empCargo">Cargo *</label>
+                    <input type="text" id="empCargo" required />
+                </div>
+                <div class="form-group">
+                    <label for="empEstado">Estado *</label>
+                    <select id="empEstado" required>
+                        <option value="">Selecciona un estado</option>
+                        <option value="Activo">Activo</option>
+                        <option value="Inactivo">Inactivo</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" onclick="app.cerrarModalEmpleado()">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CLIENTE -->
+    <div id="modalCliente" class="modal" onclick="if (event.target === this) app.cerrarModalCliente();">
+        <div class="modal-content">
+            <div class="modal-header">Nuevo Cliente</div>
+            <form id="formCliente" onsubmit="app.guardarCliente(event)">
+                <div class="form-group">
+                    <label for="cliNombre">Nombre *</label>
+                    <input type="text" id="cliNombre" required />
+                </div>
+                <div class="form-group">
+                    <label for="cliServicio">Servicio de Interés *</label>
+                    <select id="cliServicio" required>
+                        <option value="">Selecciona un servicio</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" onclick="app.cerrarModalCliente()">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL SERVICIO -->
+    <div id="modalServicio" class="modal" onclick="if (event.target === this) app.cerrarModalServicio();">
+        <div class="modal-content">
+            <div class="modal-header">Nuevo Servicio</div>
+            <form id="formServicio" onsubmit="app.guardarServicio(event)">
+                <div class="form-group">
+                    <label for="servNombre">Nombre del Servicio *</label>
+                    <input type="text" id="servNombre" placeholder="Ej: Masaje Relajante" required />
+                </div>
+                <div class="form-group">
+                    <label for="servDescripcion">Descripción</label>
+                    <input type="text" id="servDescripcion" placeholder="Ej: Masaje relajante de 60 minutos" />
+                </div>
+                <div class="form-group">
+                    <label for="servPrecio">Precio *</label>
+                    <input type="number" id="servPrecio" placeholder="50.00" step="0.01" required />
+                </div>
+                <div class="form-group">
+                    <label for="servDuracion">Duración (minutos) *</label>
+                    <input type="number" id="servDuracion" placeholder="60" min="15" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" onclick="app.cerrarModalServicio()">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FIREBASE SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <!-- APP SCRIPT -->
+    <script>
+        // ============================================
+        // MODELS - Encapsulan la lógica de datos
+        // ============================================
+        class EmpleadoModel {
+            constructor() {
+                this.datos = {};
+                this.filtrados = {};
+                this.db = window.dbEmpleados;
+            }
+
+            cargarDatos(callback) {
+                this.db.on("value", (snapshot) => {
+                    this.datos = {};
+                    if (snapshot.exists()) {
+                        snapshot.forEach((child) => {
+                            this.datos[child.key] = child.val();
+                        });
+                    }
+                    this.filtrados = { ...this.datos };
+                    callback();
+                });
+            }
+
+            agregar(empleado) {
+                return this.db.push({
+                    ...empleado,
+                    fechaRegistro: new Date().toISOString(),
+                });
+            }
+
+            eliminar(id) {
+                return this.db.child(id).remove();
+            }
+
+            filtrar(termino) {
+                this.filtrados = {};
+                Object.keys(this.datos).forEach((id) => {
+                    if (
+                        this.datos[id].nombre
+                            .toLowerCase()
+                            .includes(termino.toLowerCase())
+                    ) {
+                        this.filtrados[id] = this.datos[id];
+                    }
+                });
+            }
+
+            obtenerTodos() {
+                return this.filtrados;
+            }
+
+            obtenerTotal() {
+                return Object.keys(this.datos).length;
+            }
+        }
+
+        class ClienteModel {
+            constructor() {
+                this.datos = {};
+                this.filtrados = {};
+                this.db = window.dbClientes;
+            }
+
+            cargarDatos(callback) {
+                this.db.on("value", (snapshot) => {
+                    this.datos = {};
+                    if (snapshot.exists()) {
+                        snapshot.forEach((child) => {
+                            this.datos[child.key] = child.val();
+                        });
+                    }
+                    this.filtrados = { ...this.datos };
+                    callback();
+                });
+            }
+
+            agregar(cliente) {
+                return this.db.push({
+                    ...cliente,
+                    fechaRegistro: new Date().toISOString(),
+                });
+            }
+
+            eliminar(id) {
+                return this.db.child(id).remove();
+            }
+
+            filtrar(termino) {
+                this.filtrados = {};
+                Object.keys(this.datos).forEach((id) => {
+                    if (
+                        this.datos[id].nombre
+                            .toLowerCase()
+                            .includes(termino.toLowerCase())
+                    ) {
+                        this.filtrados[id] = this.datos[id];
+                    }
+                });
+            }
+
+            obtenerTodos() {
+                return this.filtrados;
+            }
+
+            obtenerTotal() {
+                return Object.keys(this.datos).length;
+            }
+
+            obtenerServicios() {
+                const servicios = new Set();
+                Object.values(this.datos).forEach((cliente) => {
+                    servicios.add(cliente.servicio);
+                });
+                return servicios.size;
+            }
+        }
+
+        class ServicioModel {
+            constructor() {
+                this.datos = {};
+                this.filtrados = {};
+                this.db = window.dbServicios;
+            }
+
+            cargarDatos(callback) {
+                this.db.on("value", (snapshot) => {
+                    this.datos = {};
+                    if (snapshot.exists()) {
+                        snapshot.forEach((child) => {
+                            this.datos[child.key] = child.val();
+                        });
+                    }
+                    this.filtrados = { ...this.datos };
+                    callback();
+                });
+            }
+
+            agregar(servicio) {
+                return this.db.push({
+                    ...servicio,
+                    fechaRegistro: new Date().toISOString(),
+                });
+            }
+
+            eliminar(id) {
+                return this.db.child(id).remove();
+            }
+
+            filtrar(termino) {
+                this.filtrados = {};
+                Object.keys(this.datos).forEach((id) => {
+                    if (
+                        this.datos[id].nombre
+                            .toLowerCase()
+                            .includes(termino.toLowerCase())
+                    ) {
+                        this.filtrados[id] = this.datos[id];
+                    }
+                });
+            }
+
+            obtenerTodos() {
+                return this.filtrados;
+            }
+
+            obtenerTotal() {
+                return Object.keys(this.datos).length;
+            }
+
+            obtenerNombreServicios() {
+                return Object.values(this.datos).map((s) => s.nombre);
+            }
+        }
+
+        // ============================================
+        // CONTROLLERS - Manejan la lógica de negocio
+        // ============================================
+        class EmpleadoController {
+            constructor(model, view) {
+                this.model = model;
+                this.view = view;
+                this.configurarEventos();
+            }
+
+            configurarEventos() {
+                document
+                    .getElementById("inputBuscarEmpleados")
+                    .addEventListener("input", (e) => {
+                        this.model.filtrar(e.target.value);
+                        this.view.renderizar(this.model.obtenerTodos());
+                    });
+            }
+
+            guardar(empleado) {
+                return this.model.agregar(empleado);
+            }
+
+            eliminar(id) {
+                return new Promise((resolve, reject) => {
+                    if (
+                        confirm("¿Estás seguro de que deseas eliminar este empleado?")
+                    ) {
+                        this.model.eliminar(id).then(resolve).catch(reject);
+                    } else {
+                        reject(new Error("Eliminación cancelada"));
+                    }
+                });
+            }
+
+            obtenerTodos() {
+                return this.model.obtenerTodos();
+            }
+
+            obtenerTotal() {
+                return this.model.obtenerTotal();
+            }
+        }
+
+        class ClienteController {
+            constructor(model, view) {
+                this.model = model;
+                this.view = view;
+                this.configurarEventos();
+            }
+
+            configurarEventos() {
+                document
+                    .getElementById("inputBuscarClientes")
+                    .addEventListener("input", (e) => {
+                        this.model.filtrar(e.target.value);
+                        this.view.renderizar(this.model.obtenerTodos());
+                    });
+            }
+
+            guardar(cliente) {
+                return this.model.agregar(cliente);
+            }
+
+            eliminar(id) {
+                return new Promise((resolve, reject) => {
+                    if (confirm("¿Estás seguro de que deseas eliminar este cliente?")) {
+                        this.model.eliminar(id).then(resolve).catch(reject);
+                    } else {
+                        reject(new Error("Eliminación cancelada"));
+                    }
+                });
+            }
+
+            obtenerTodos() {
+                return this.model.obtenerTodos();
+            }
+
+            obtenerTotal() {
+                return this.model.obtenerTotal();
+            }
+
+            obtenerServicios() {
+                return this.model.obtenerServicios();
+            }
+        }
+
+        class ServicioController {
+            constructor(model, view) {
+                this.model = model;
+                this.view = view;
+                this.configurarEventos();
+            }
+
+            configurarEventos() {
+                document
+                    .getElementById("inputBuscarServicios")
+                    .addEventListener("input", (e) => {
+                        this.model.filtrar(e.target.value);
+                        this.view.renderizar(this.model.obtenerTodos());
+                    });
+            }
+
+            guardar(servicio) {
+                return this.model.agregar(servicio);
+            }
+
+            eliminar(id) {
+                return new Promise((resolve, reject) => {
+                    if (
+                        confirm("¿Estás seguro de que deseas eliminar este servicio?")
+                    ) {
+                        this.model.eliminar(id).then(resolve).catch(reject);
+                    } else {
+                        reject(new Error("Eliminación cancelada"));
+                    }
+                });
+            }
+
+            obtenerTodos() {
+                return this.model.obtenerTodos();
+            }
+
+            obtenerTotal() {
+                return this.model.obtenerTotal();
+            }
+
+            obtenerNombreServicios() {
+                return this.model.obtenerNombreServicios();
+            }
+        }
+
+        // ============================================
+        // VIEWS - Manejan la presentación (UI)
+        // ============================================
+        class EmpleadoView {
+            renderizar(empleados) {
+                const tbody = document.getElementById("listaEmpleados");
+                if (Object.keys(empleados).length === 0) {
+                    tbody.innerHTML = `
+                      <tr>
+                          <td colspan="5">
+                              <div class="empty-state">
+                                  <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+                                  <p>No hay empleados registrados</p>
+                              </div>
+                          </td>
+                      </tr>
+                  `;
+                    return;
+                }
+
+                tbody.innerHTML = Object.entries(empleados)
+                    .map(
+                        ([id, emp]) => `
+                  <tr>
+                      <td><strong>${emp.nombre}</strong></td>
+                      <td>${emp.telefono}</td>
+                      <td>${emp.cargo}</td>
+                      <td>
+                          <span class="badge ${emp.estado === "Activo" ? "badge-success" : "badge-danger"}">
+                              ${emp.estado}
+                          </span>
+                      </td>
+                      <td>
+                          <button class="btn btn-danger" onclick="app.eliminarEmpleado('${id}')">
+                              <i class="fas fa-trash"></i> Eliminar
+                          </button>
+                      </td>
+                  </tr>
+              `,
+                    )
+                    .join("");
+            }
+        }
+
+        class ClienteView {
+            renderizar(clientes) {
+                const tbody = document.getElementById("listaClientes");
+                if (Object.keys(clientes).length === 0) {
+                    tbody.innerHTML = `
+                      <tr>
+                          <td colspan="4">
+                              <div class="empty-state">
+                                  <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+                                  <p>No hay clientes registrados</p>
+                              </div>
+                          </td>
+                      </tr>
+                  `;
+                    return;
+                }
+
+                tbody.innerHTML = Object.entries(clientes)
+                    .map(([id, cli]) => {
+                        const fecha = new Date(cli.fechaRegistro).toLocaleDateString(
+                            "es-ES",
+                        );
+                        return `
+                      <tr>
+                          <td><strong>${cli.nombre}</strong></td>
+                          <td>
+                              <span style="background: #e8f4f8; color: #2c7a99; padding: 0.3rem 0.6rem; border-radius: 4px;">
+                                  ${cli.servicio}
+                              </span>
+                          </td>
+                          <td>${fecha}</td>
+                          <td>
+                              <button class="btn btn-danger" onclick="app.eliminarCliente('${id}')">
+                                  <i class="fas fa-trash"></i> Eliminar
+                              </button>
+                          </td>
+                      </tr>
+                  `;
+                    })
+                    .join("");
+            }
+        }
+
+        class ServicioView {
+            renderizar(servicios) {
+                const tbody = document.getElementById("listaServicios");
+                if (Object.keys(servicios).length === 0) {
+                    tbody.innerHTML = `
+                      <tr>
+                          <td colspan="5">
+                              <div class="empty-state">
+                                  <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+                                  <p>No hay servicios registrados</p>
+                              </div>
+                          </td>
+                      </tr>
+                  `;
+                    return;
+                }
+
+                tbody.innerHTML = Object.entries(servicios)
+                    .map(([id, srv]) => {
+                        return `
+                      <tr>
+                          <td><strong>${srv.nombre}</strong></td>
+                          <td>${srv.descripcion || "-"}</td>
+                          <td>$${parseFloat(srv.precio).toFixed(2)}</td>
+                          <td>${srv.duracion} min</td>
+                          <td>
+                              <button class="btn btn-danger" onclick="app.eliminarServicio('${id}')">
+                                  <i class="fas fa-trash"></i> Eliminar
+                              </button>
+                          </td>
+                      </tr>
+                  `;
+                    })
+                    .join("");
+            }
+        }
+
+        // ============================================
+        // APLICACIÓN PRINCIPAL (Router & Orchestrator)
+        // ============================================
+        class App {
+            constructor() {
+                this.vistaActual = "dashboard";
+                this.inicializar();
+            }
+
+            inicializar() {
+                // Configurar Firebase
+                const firebaseConfig = {
+                    apiKey: "AIzaSyD04Rshct4LNMV1PBJRoPEwVupo5xie1Pc",
+                    authDomain: "appspa-cf14d.firebaseapp.com",
+                    projectId: "appspa-cf14d",
+                    storageBucket: "appspa-cf14d.firebasestorage.app",
+                    messagingSenderId: "828208343990",
+                    appId: "1:828208343990:web:2336177f5cc7595b0a6f17",
+                    databaseURL: "https://appspa-cf14d-default-rtdb.firebaseio.com",
+                };
+
+                try {
+                    firebase.initializeApp(firebaseConfig);
+                    const db = firebase.database();
+                    window.dbEmpleados = db.ref("empleados");
+                    window.dbClientes = db.ref("clientes");
+                    window.dbServicios = db.ref("servicios");
+                    console.log("✓ Firebase inicializado correctamente");
+                } catch (error) {
+                    console.error("✗ Error Firebase:", error);
+                }
+
+                // Crear instancias de Model, Controller, View
+                this.empleadoModel = new EmpleadoModel();
+                this.empleadoController = new EmpleadoController(
+                    this.empleadoModel,
+                    new EmpleadoView(),
+                );
+
+                this.clienteModel = new ClienteModel();
+                this.clienteController = new ClienteController(
+                    this.clienteModel,
+                    new ClienteView(),
+                );
+
+                this.servicioModel = new ServicioModel();
+                this.servicioController = new ServicioController(
+                    this.servicioModel,
+                    new ServicioView(),
+                );
+
+                // Cargar datos
+                this.empleadoModel.cargarDatos(() => {
+                    this.actualizarEstadisticas();
+                    this.empleadoController.view.renderizar(
+                        this.empleadoController.obtenerTodos(),
+                    );
+                });
+
+                this.clienteModel.cargarDatos(() => {
+                    this.actualizarEstadisticas();
+                    this.clienteController.view.renderizar(
+                        this.clienteController.obtenerTodos(),
+                    );
+                });
+
+                this.servicioModel.cargarDatos(() => {
+                    this.actualizarEstadisticas();
+                    this.actualizarSelectServicios();
+                    this.servicioController.view.renderizar(
+                        this.servicioController.obtenerTodos(),
+                    );
+                });
+
+                console.log("✓ Aplicación MVC iniciada");
+            }
+
+            actualizarEstadisticas() {
+                document.getElementById("totalEmpleados").textContent =
+                    this.empleadoController.obtenerTotal();
+                document.getElementById("totalClientes").textContent =
+                    this.clienteController.obtenerTotal();
+                document.getElementById("totalServicios").textContent =
+                    this.servicioController.obtenerTotal();
+            }
+
+            cambiarVista(nombreVista) {
+                // Ocultar todas las vistas
+                document
+                    .querySelectorAll(".view")
+                    .forEach((v) => v.classList.add("hidden"));
+
+                // Mostrar vista seleccionada
+                document.getElementById(nombreVista).classList.remove("hidden");
+
+                this.vistaActual = nombreVista;
+            }
+
+            irAlDashboard() {
+                this.cambiarVista("dashboardView");
+            }
+
+            irAEmpleados() {
+                this.cambiarVista("empleadosView");
+                this.empleadoController.view.renderizar(
+                    this.empleadoController.obtenerTodos(),
+                );
+            }
+
+            irAClientes() {
+                this.cambiarVista("clientesView");
+                this.clienteController.view.renderizar(
+                    this.clienteController.obtenerTodos(),
+                );
+            }
+
+            irAServicios() {
+                this.cambiarVista("serviciosView");
+                this.servicioController.view.renderizar(
+                    this.servicioController.obtenerTodos(),
+                );
+            }
+
+            irARegistroServicios() {
+                window.location.href = "servicios.html";
+            }
+
+            abrirModalEmpleado() {
+                document.getElementById("modalEmpleado").classList.add("active");
+                document.getElementById("formEmpleado").reset();
+            }
+
+            cerrarModalEmpleado() {
+                document.getElementById("modalEmpleado").classList.remove("active");
+            }
+
+            abrirModalCliente() {
+                document.getElementById("modalCliente").classList.add("active");
+                document.getElementById("formCliente").reset();
+            }
+
+            cerrarModalCliente() {
+                document.getElementById("modalCliente").classList.remove("active");
+            }
+
+            abrirModalServicio() {
+                document.getElementById("modalServicio").classList.add("active");
+                document.getElementById("formServicio").reset();
+            }
+
+            cerrarModalServicio() {
+                document.getElementById("modalServicio").classList.remove("active");
+            }
+
+            async guardarEmpleado(e) {
+                e.preventDefault();
+                const empleado = {
+                    nombre: document.getElementById("empNombre").value,
+                    telefono: document.getElementById("empTelefono").value,
+                    cargo: document.getElementById("empCargo").value,
+                    estado: document.getElementById("empEstado").value,
+                };
+
+                try {
+                    await this.empleadoController.guardar(empleado);
+                    this.mostrarNotificacion(
+                        "Empleado agregado exitosamente",
+                        "success",
+                    );
+                    document.getElementById("formEmpleado").reset();
+                    this.cerrarModalEmpleado();
+                    this.empleadoController.view.renderizar(
+                        this.empleadoController.obtenerTodos(),
+                    );
+                    this.actualizarEstadisticas();
+                } catch (error) {
+                    this.mostrarNotificacion(
+                        "Error al agregar empleado: " + error.message,
+                        "error",
+                    );
+                    console.error(error);
+                }
+            }
+
+            async guardarCliente(e) {
+                e.preventDefault();
+                const cliente = {
+                    nombre: document.getElementById("cliNombre").value,
+                    servicio: document.getElementById("cliServicio").value,
+                };
+
+                try {
+                    await this.clienteController.guardar(cliente);
+                    this.mostrarNotificacion(
+                        "Cliente agregado exitosamente",
+                        "success",
+                    );
+                    document.getElementById("formCliente").reset();
+                    this.cerrarModalCliente();
+                    this.clienteController.view.renderizar(
+                        this.clienteController.obtenerTodos(),
+                    );
+                    this.actualizarEstadisticas();
+                } catch (error) {
+                    this.mostrarNotificacion("Error al agregar cliente", "error");
+                    console.error(error);
+                }
+            }
+
+            async guardarServicio(e) {
+                e.preventDefault();
+
+                const nombre = document.getElementById("servNombre").value.trim();
+                const descripcion = document
+                    .getElementById("servDescripcion")
+                    .value.trim();
+                const precio = parseFloat(
+                    document.getElementById("servPrecio").value,
+                );
+                const duracion = parseInt(
+                    document.getElementById("servDuracion").value,
+                );
+
+                if (!nombre) {
+                    this.mostrarNotificacion("El nombre es requerido", "error");
+                    return;
+                }
+
+                if (isNaN(precio) || precio <= 0) {
+                    this.mostrarNotificacion("Precio inválido", "error");
+                    return;
+                }
+
+                if (isNaN(duracion) || duracion < 15) {
+                    this.mostrarNotificacion(
+                        "Duración debe ser mínimo 15 minutos",
+                        "error",
+                    );
+                    return;
+                }
+
+                const servicio = {
+                    nombre,
+                    descripcion,
+                    precio,
+                    duracion,
+                };
+
+                try {
+                    await this.servicioController.guardar(servicio);
+                    this.mostrarNotificacion(
+                        "Servicio agregado exitosamente",
+                        "success",
+                    );
+                    document.getElementById("formServicio").reset();
+                    this.cerrarModalServicio();
+                    this.servicioController.view.renderizar(
+                        this.servicioController.obtenerTodos(),
+                    );
+                    this.actualizarSelectServicios();
+                    this.actualizarEstadisticas();
+                } catch (error) {
+                    this.mostrarNotificacion(
+                        "Error al agregar servicio: " + error.message,
+                        "error",
+                    );
+                    console.error("Error guardarServicio:", error);
+                }
+            }
+
+            async eliminarEmpleado(id) {
+                try {
+                    await this.empleadoController.eliminar(id);
+                    this.mostrarNotificacion(
+                        "Empleado eliminado exitosamente",
+                        "success",
+                    );
+                    this.actualizarEstadisticas();
+                } catch (error) {
+                    if (error.message !== "Eliminación cancelada") {
+                        this.mostrarNotificacion(
+                            "Error al eliminar: " + error.message,
+                            "error",
+                        );
+                        console.error("Error eliminarEmpleado:", error);
+                    }
+                }
+            }
+
+            async eliminarCliente(id) {
+                try {
+                    await this.clienteController.eliminar(id);
+                    this.mostrarNotificacion(
+                        "Cliente eliminado exitosamente",
+                        "success",
+                    );
+                    this.actualizarEstadisticas();
+                } catch (error) {
+                    if (error.message !== "Eliminación cancelada") {
+                        this.mostrarNotificacion(
+                            "Error al eliminar: " + error.message,
+                            "error",
+                        );
+                        console.error("Error eliminarCliente:", error);
+                    }
+                }
+            }
+
+            async eliminarServicio(id) {
+                try {
+                    await this.servicioController.eliminar(id);
+                    this.mostrarNotificacion(
+                        "Servicio eliminado exitosamente",
+                        "success",
+                    );
+                    this.servicioController.view.renderizar(
+                        this.servicioController.obtenerTodos(),
+                    );
+                    this.actualizarSelectServicios();
+                    this.actualizarEstadisticas();
+                } catch (error) {
+                    if (error.message !== "Eliminación cancelada") {
+                        this.mostrarNotificacion(
+                            "Error al eliminar: " + error.message,
+                            "error",
+                        );
+                        console.error("Error eliminarServicio:", error);
+                    }
+                }
+            }
+
+            actualizarSelectServicios() {
+                const servicios = this.servicioController.obtenerNombreServicios();
+                const select = document.getElementById("cliServicio");
+                const valorActual = select.value;
+
+                // Mantener la opción por defecto
+                select.innerHTML = '<option value="">Selecciona un servicio</option>';
+
+                // Agregar todos los servicios disponibles
+                servicios.forEach((servicio) => {
+                    const option = document.createElement("option");
+                    option.value = servicio;
+                    option.textContent = servicio;
+                    select.appendChild(option);
+                });
+
+                // Restaurar el valor anterior si existe
+                if (valorActual && servicios.includes(valorActual)) {
+                    select.value = valorActual;
+                }
+            }
+
+            mostrarNotificacion(mensaje, tipo) {
+                const notif = document.createElement("div");
+                notif.className = `notification ${tipo}`;
+                notif.innerHTML = `
+                    <i class="fas fa-${tipo === "success" ? "check-circle" : "exclamation-circle"}"></i> ${mensaje}
+                `;
+                document.body.appendChild(notif);
+                setTimeout(() => notif.remove(), 3000);
+            }
+        }
+        const app = new App();
+    </script>
+</body>
+
+</html>
