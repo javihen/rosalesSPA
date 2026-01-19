@@ -149,7 +149,7 @@ function calcularGanancia() {
   const costo = parseFloat(inputCostoServicio.value) || 0;
   const porcentaje = parseFloat(inputPorcentajeGanancia.value) || 0;
   const ganancia = (costo * porcentaje) / 100;
-  gananciaCalculada.textContent = `$${ganancia.toFixed(2)}`;
+  gananciaCalculada.textContent = `Bs.${ganancia.toFixed(2)}`;
 }
 
 async function registrarServicio() {
@@ -314,21 +314,21 @@ function aplicarFiltros() {
 
 // Renderizar tabla
 function renderizarTabla() {
-  if (Object.keys(serviciosFiltrados).length === 0) {
+  if (Object.keys(servicios).length === 0) {
     listaServicios.innerHTML = `
             <tr>
                 <td colspan="7" style="text-align: center; padding: 2rem;">
                     <i class="fas fa-inbox" style="font-size: 2rem; opacity: 0.5; margin-bottom: 1rem;"></i>
-                    <p>No hay servicios que coincidan con el filtro</p>
+                    <p>No hay servicios registrados</p>
                 </td>
             </tr>
         `;
     return;
   }
 
-  listaServicios.innerHTML = Object.keys(serviciosFiltrados)
+  listaServicios.innerHTML = Object.keys(servicios)
     .map((id) => {
-      const srv = serviciosFiltrados[id];
+      const srv = servicios[id];
       return `
             <tr>
                 <td>${formatearFecha(srv.fechaServicio)}</td>
@@ -363,8 +363,8 @@ function actualizarResumen() {
   );
 
   totalServicios.textContent = total;
-  montoTotal.textContent = `$${montoTotalServicios.toFixed(2)}`;
-  gananciaTotal.textContent = `$${gananciaTotalServicios.toFixed(2)}`;
+  montoTotal.textContent = `Bs.${montoTotalServicios.toFixed(2)}`;
+  gananciaTotal.textContent = `Bs.${gananciaTotalServicios.toFixed(2)}`;
 
   // Actualizar historial
   actualizarHistorial();
@@ -423,11 +423,11 @@ function actualizarHistorial() {
                     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem">
                         <div style="text-align: center">
                             <p style="color: #888; font-size: 0.9rem">Monto Total</p>
-                            <h5 style="color: #10b981">$${totalCosto.toFixed(2)}</h5>
+                            <h5 style="color: #10b981">Bs.${totalCosto.toFixed(2)}</h5>
                         </div>
                         <div style="text-align: center">
                             <p style="color: #888; font-size: 0.9rem">Ganancia Total</p>
-                            <h5 style="color: #f59e0b">$${totalGanancia.toFixed(2)}</h5>
+                            <h5 style="color: #f59e0b">Bs.${totalGanancia.toFixed(2)}</h5>
                         </div>
                         <div style="text-align: center">
                             
@@ -439,7 +439,7 @@ function actualizarHistorial() {
                             (srv) => `
                             <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #f0f0f0">
                                 <span>${srv.tipoServicio}</span>
-                                <span style="color: #f59e0b; font-weight: 600">$${parseFloat(srv.ganancia).toFixed(2)}</span>
+                                <span style="color: #f59e0b; font-weight: 600">Bs.${parseFloat(srv.ganancia).toFixed(2)}</span>
                             </div>
                         `,
                           )
