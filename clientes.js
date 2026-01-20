@@ -20,6 +20,7 @@ formCliente.addEventListener("submit", async (e) => {
 
   const nuevoCliente = {
     nombre: document.getElementById("nombre").value,
+    telefono: document.getElementById("telefono").value,
     servicio: document.getElementById("servicio").value,
     fechaRegistro: new Date().toISOString(),
   };
@@ -85,7 +86,7 @@ function renderizarTabla() {
                 <td class="font-semibold">${cli.nombre}</td>
                 <td>
                     <span style="background: #e8f4f8; color: #2c7a99; padding: 0.3rem 0.6rem; border-radius: 4px;">
-                        ${cli.servicio}
+                        ${cli.telefono}
                     </span>
                 </td>
                 <td>${fecha}</td>
