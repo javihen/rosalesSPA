@@ -13,6 +13,7 @@ let btnAgregarServicio;
 let btnFiltrar;
 let formServicio;
 let selectEmpleadaModal;
+let selectClienteModal;
 let inputFechaServicio;
 let selectTipoServicio;
 let inputCostoServicio;
@@ -39,6 +40,7 @@ function inicializarDOM() {
   btnFiltrar = document.getElementById("btnFiltrar");
   formServicio = document.getElementById("formServicio");
   selectEmpleadaModal = document.getElementById("empleada");
+  selectClienteModal = document.getElementById("clienteServicio");
   inputFechaServicio = document.getElementById("fechaServicio");
   selectTipoServicio = document.getElementById("selectTipoServicio");
   inputCostoServicio = document.getElementById("costoServicio");
@@ -161,6 +163,7 @@ async function registrarServicio() {
 
   const nuevoServicio = {
     empleada: selectEmpleadaModal.value,
+    cliente: selectClienteModal.value,
     fechaServicio: inputFechaServicio.value,
     tipoServicio: tiposServicios[idTipo].nombre, // Guardamos el nombre para historial
     costoServicio: parseFloat(inputCostoServicio.value),
@@ -336,7 +339,7 @@ function renderizarTabla() {
                 <td>${srv.tipoServicio}</td>
                 <td>$${parseFloat(srv.costoServicio).toFixed(2)}</td>
                 <td>${parseFloat(srv.porcentajeGanancia).toFixed(2)}%</td>
-                <td style="color: #f59e0b; font-weight: 600">$${parseFloat(srv.ganancia).toFixed(2)}</td>
+                <td>${srv.cliente || ""}</td>
                 <td>
                     <button onclick="eliminarServicio('${id}')" class="btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.85rem">
                         <i class="fas fa-trash mr-1"></i>Eliminar
@@ -491,6 +494,22 @@ function inicializarServicios() {
       });
     }
     actualizarSelectEmpleadas();
+  });
+
+  // Cargar Clientes para el select
+  window.dbClientes.on("value", (snapshot) => {
+    if (selectClienteModal) {
+      selectClienteModal.innerHTML = '<option value="">-- Seleccionar Cliente --</option>';
+      if (snapshot.exists()) {
+        snapshot.forEach((child) => {
+          const cliente = child.val();
+          const option = document.createElement("option");
+          option.value = cliente.nombre;
+          option.textContent = cliente.nombre;
+          selectClienteModal.appendChild(option);
+        });
+      }
+    }
   });
 
   // Cargar Tipos de Servicios

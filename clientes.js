@@ -91,6 +91,9 @@ function renderizarTabla() {
                 </td>
                 <td>${fecha}</td>
                 <td>
+                    <button onclick="verServicios('${cli.nombre}')" class="btn-secondary" style="margin-right: 5px; padding: 0.4rem 0.8rem; font-size: 0.85rem">
+                        <i class="fas fa-eye mr-1"></i>Ver Servicios
+                    </button>
                     <button onclick="eliminarCliente('${id}')" class="btn-danger">
                         <i class="fas fa-trash mr-1"></i>Eliminar
                     </button>
@@ -112,6 +115,10 @@ function eliminarCliente(id) {
       )
       .catch(() => mostrarNotificacion("Error al eliminar", "error"));
   }
+}
+
+function verServicios(nombre) {
+  window.location.href = `historial_cliente.html?cliente=${encodeURIComponent(nombre)}`;
 }
 
 // Configurar modal

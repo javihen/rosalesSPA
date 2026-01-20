@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Historial de Cliente - Rosales SPA</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="container">
+            <div style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+          ">
+                <div>
+                    <a href="clientes.html" class="navbar-back">
+                        <i class="fas fa-arrow-left"></i> Volver a Clientes
+                    </a>
+                    <h1 style="margin-top: 0.5rem">
+                        <i class="fas fa-history"></i> Historial de Servicios
+                    </h1>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <div class="container" style="margin: 2rem 0">
+        <div class="card p-4" style="margin-bottom: 2rem">
+            <h2 id="nombreClienteTitulo" style="color: #2c7a99; margin-bottom: 0.5rem">
+                Cargando cliente...
+            </h2>
+            <p style="color: #666">Detalle de todos los servicios recibidos</p>
+        </div>
+
+        <!-- Resumen -->
+        <div class="grid-dashboard"
+            style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 2rem;">
+            <div class="card p-4">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <p style="color: #888; font-size: 0.9rem;">Total Servicios</p>
+                        <h3 id="totalServiciosCliente" style="font-size: 2rem; color: #667eea">0</h3>
+                    </div>
+                    <i class="fas fa-spa" style="font-size: 2.5rem; color: #667eea; opacity: 0.5"></i>
+                </div>
+            </div>
+            <div class="card p-4">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <p style="color: #888; font-size: 0.9rem;">Total Gastado</p>
+                        <h3 id="totalGastadoCliente" style="font-size: 2rem; color: #10b981">Bs.0.00</h3>
+                    </div>
+                    <i class="fas fa-wallet" style="font-size: 2.5rem; color: #10b981; opacity: 0.5"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla -->
+        <div class="card p-6">
+            <h3 style="margin-bottom: 1rem">Detalle de Servicios</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Servicio</th>
+                            <th>Atendido por</th>
+                            <th>Costo</th>
+                            <th>Ganancia SPA</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaHistorial">
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 2rem">
+                                <i class="fas fa-spinner fa-spin"
+                                    style="font-size: 2rem; opacity: 0.5; margin-bottom: 1rem"></i>
+                                <p>Cargando historial...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="common.js"></script>
+    <script src="historial_cliente.js"></script>
+</body>
+
+</html>
